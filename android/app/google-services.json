@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "58624181724",
+    "project_id": "buoi1-631d9",
+    "storage_bucket": "buoi1-631d9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:58624181724:android:fc65e95c6a24f5cce87b19",
+        "android_client_info": {
+          "package_name": "com.example.buoi1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEITSy6xG6oysrlDYi4CVDe70sZv_TteI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
