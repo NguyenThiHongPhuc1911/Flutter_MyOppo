@@ -1,3 +1,4 @@
+import 'package:buoi1/Components/Kho_Voucher_Screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // Import Firebase Auth
 import 'package:shared_preferences/shared_preferences.dart'; // Import SharedPreferences
@@ -31,7 +32,7 @@ class TaiKhoanScreen extends StatelessWidget {
           const SizedBox(height: 30),
 
           _buildMenu(context, Icons.shopping_bag, 'Đơn hàng của tôi', const LichSuDonHangScreen()),
-          _buildMenu(context, Icons.local_activity, 'Kho Voucher', null), // Chèn link KhoVoucherScreen vào đây nếu bạn muốn
+          _buildMenu(context, Icons.local_activity, 'Kho Voucher', const KhoVoucherScreen()), // Chèn link KhoVoucherScreen vào đây nếu bạn muốn
           _buildMenu(context, Icons.location_on, 'Địa chỉ giao hàng', null),
           _buildMenu(context, Icons.settings, 'Cài đặt', null),
 
