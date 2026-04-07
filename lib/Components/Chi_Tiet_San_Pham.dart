@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -438,26 +439,42 @@ class _ChitietsanphamState extends State<Chitietsanpham> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
-              // 1. Xác định tên màu đang chọn
+              // 1. LẤY THÔNG TIN USER ĐANG ĐĂNG NHẬP TỪ FIREBASE
+              final currentUser = FirebaseAuth.instance.currentUser;
+
+              // Kiểm tra xem đã đăng nhập chưa (Tránh lỗi Null)
+              if (currentUser == null) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Vui lòng đăng nhập để thêm vào giỏ hàng!"), backgroundColor: Colors.red),
+                  );
+                }
+                return; // Dừng lại, không chạy code bên dưới nữa
+              }
+
+              // Lấy email (gmail) của user.
+              // Lời khuyên: Thực tế người ta hay dùng currentUser.uid để bảo mật và chống trùng lặp hơn là email.
+              String userIdentifier = currentUser.email ?? 'Unknown_User';
+
+              // 2. Xác định tên màu đang chọn
               String tenMauDaChon = 'Mặc định';
 
               if (variants.isNotEmpty && selectedIndex < variants.length) {
                 var itemMau = variants[selectedIndex];
-                if (itemMau is Map && itemMau['tenmau'] != null) {
-                  tenMauDaChon = itemMau['tenmau'];
-                } else {
-                  tenMauDaChon = "Màu ${selectedIndex + 1}";
+                // Đã update để phòng hờ trường hợp key là 'color' thay vì 'tenmau'
+                if (itemMau is Map) {
+                  tenMauDaChon = itemMau['tenmau'] ?? itemMau['color'] ?? "Màu ${selectedIndex + 1}";
                 }
               }
 
-              // 2. Lưu vào Firebase
+              // 3. Lưu vào Firebase
               try {
                 final gioHangRef = FirebaseFirestore.instance.collection('GioHang');
 
                 // Kiểm tra trùng
                 final querySnapshot = await gioHangRef
-                    .where('user', isEqualTo: 'HongPhuc')
-                    .where('sanpham', isEqualTo: widget.id) // [SỬA 3] Dùng widget.id chuẩn
+                    .where('user', isEqualTo: userIdentifier) //  Truyền biến email/uid vào
+                    .where('sanpham', isEqualTo: widget.id)
                     .where('tenmau', isEqualTo: tenMauDaChon)
                     .get();
 
@@ -469,8 +486,8 @@ class _ChitietsanphamState extends State<Chitietsanpham> {
                 } else {
                   // Chưa có -> Thêm mới
                   await gioHangRef.add({
-                    'user': 'HongPhuc',
-                    'sanpham': widget.id, // [SỬA 4] Lưu ID chuẩn vào Firebase
+                    'user': userIdentifier, //  Truyền biến email/uid vào
+                    'sanpham': widget.id,
                     'tenmau': tenMauDaChon,
                     'tensp': widget.data['ten'],
                     'hinhanh': currentImage.isNotEmpty ? currentImage : widget.data['hinhanh'],
@@ -496,6 +513,7 @@ class _ChitietsanphamState extends State<Chitietsanpham> {
       ),
     );
   }
+
 
   Widget _buildInfoItem(IconData icon, String text) {
     return Row(
